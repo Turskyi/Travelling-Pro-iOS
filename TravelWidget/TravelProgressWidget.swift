@@ -7,6 +7,7 @@ private struct TravelProgressEntry: TimelineEntry {
     let countryCount: Int
     let latestCountry: String
     let latestFlag: String
+    let visitedFlags: [String]
     let hasSharedData: Bool
 }
 
@@ -16,11 +17,12 @@ private struct TravelProgressProvider: TimelineProvider {
     func placeholder(in context: Context) -> TravelProgressEntry {
         TravelProgressEntry(
             date: .now,
-            visitedCount: 0,
-            countryCount: 0,
-            latestCountry: "",
-            latestFlag: "",
-            hasSharedData: false
+            visitedCount: 5,
+            countryCount: 261,
+            latestCountry: "Canada",
+            latestFlag: "🇨🇦",
+            visitedFlags: ["🇨🇦", "🇺🇸", "🇯🇵", "🇫🇷", "🇮🇹"],
+            hasSharedData: true
         )
     }
 
@@ -34,13 +36,24 @@ private struct TravelProgressProvider: TimelineProvider {
     }
 
     private func entry() -> TravelProgressEntry {
-        TravelProgressEntry(
+        let visitedCount = defaults?.integer(forKey: "visitedCount") ?? 0
+        let countryCount = defaults?.integer(forKey: "countryCount") ?? 0
+        let latestCountry = defaults?.string(forKey: "latestCountry") ?? ""
+        let latestFlag = defaults?.string(forKey: "latestFlag") ?? ""
+        var visitedFlags = defaults?.stringArray(forKey: "visitedFlags") ?? []
+        if visitedFlags.isEmpty && !latestFlag.isEmpty {
+            visitedFlags = [latestFlag]
+        }
+        let hasSharedData = defaults?.object(forKey: "countryCount") != nil
+
+        return TravelProgressEntry(
             date: .now,
-            visitedCount: defaults?.integer(forKey: "visitedCount") ?? 0,
-            countryCount: defaults?.integer(forKey: "countryCount") ?? 0,
-            latestCountry: defaults?.string(forKey: "latestCountry") ?? "",
-            latestFlag: defaults?.string(forKey: "latestFlag") ?? "",
-            hasSharedData: defaults?.object(forKey: "countryCount") != nil
+            visitedCount: visitedCount,
+            countryCount: countryCount,
+            latestCountry: latestCountry,
+            latestFlag: latestFlag,
+            visitedFlags: visitedFlags,
+            hasSharedData: hasSharedData
         )
     }
 }
@@ -48,6 +61,26 @@ private struct TravelProgressProvider: TimelineProvider {
 private struct TravelProgressWidgetView: View {
     let entry: TravelProgressEntry
     @Environment(\.widgetFamily) private var family
+
+    private var flagFontSize: CGFloat {
+        let count = entry.visitedFlags.count
+        switch family {
+        case .systemLarge, .systemExtraLarge:
+            if count > 150 { return 11 }
+            if count > 80 { return 13 }
+            return 16
+        case .systemMedium:
+            if count > 40 { return 12 }
+            return 14
+        default: // .systemSmall
+            if count > 15 { return 12 }
+            return 14
+        }
+    }
+
+    private var gridMinimumWidth: CGFloat {
+        flagFontSize + 4
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -67,15 +100,27 @@ private struct TravelProgressWidgetView: View {
                 Text("countries visited")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                if !entry.latestCountry.isEmpty {
-                    HStack(spacing: 6) {
-                        Text(entry.latestFlag)
-                        Text(entry.latestCountry)
-                            .font(.caption.weight(.medium))
-                            .lineLimit(1)
+
+                if entry.visitedCount == 1 || entry.visitedFlags.count == 1 {
+                    if !entry.latestCountry.isEmpty {
+                        HStack(spacing: 6) {
+                            Text(entry.latestFlag)
+                            Text(entry.latestCountry)
+                                .font(.caption.weight(.medium))
+                                .lineLimit(1)
+                        }
+                    }
+                } else if entry.visitedFlags.count > 1 {
+                    let columns = [GridItem(.adaptive(minimum: gridMinimumWidth), spacing: 2)]
+                    LazyVGrid(columns: columns, alignment: .leading, spacing: 2) {
+                        ForEach(Array(entry.visitedFlags.enumerated()), id: \.offset) { _, flag in
+                            Text(flag)
+                                .font(.system(size: flagFontSize))
+                        }
                     }
                 }
-                if family == .systemMedium {
+
+                if family != .systemSmall {
                     ProgressView(
                         value: Double(entry.visitedCount),
                         total: Double(max(entry.countryCount, 1))
@@ -103,7 +148,7 @@ private struct TravelProgressWidget: Widget {
         }
         .configurationDisplayName("Travel progress")
         .description("See how many countries you've visited.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 

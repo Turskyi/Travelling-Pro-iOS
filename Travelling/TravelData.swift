@@ -374,15 +374,23 @@ final class TravelStore: ObservableObject {
     private func updateWidgetSnapshot() {
         sharedDefaults?.set(visitedCount, forKey: "visitedCount")
         sharedDefaults?.set(Country.catalog.count, forKey: "countryCount")
-        let latest = visits
+        let visitedCountries = visits
             .filter { $0.value.visited }
-            .sorted { ($0.value.visitedAt ?? .distantPast) > ($1.value.visitedAt ?? .distantPast) }
-            .first
-        let mostRecentCountry = latest.flatMap { code, _ in
-            Country.catalog.first(where: { $0.code == code })
-        }
+            .compactMap { code, visit -> (Country, Date)? in
+                guard let country = Country.catalog.first(where: { $0.code == code }) else { return nil }
+                return (country, visit.visitedAt ?? .distantPast)
+            }
+            .sorted {
+                if $0.1 != $1.1 {
+                    return $0.1 > $1.1
+                }
+                return $0.0.name < $1.0.name
+            }
+        let visitedFlags = visitedCountries.map { $0.0.flag }
+        let mostRecentCountry = visitedCountries.first?.0
         sharedDefaults?.set(mostRecentCountry?.name ?? "", forKey: "latestCountry")
         sharedDefaults?.set(mostRecentCountry?.flag ?? "", forKey: "latestFlag")
+        sharedDefaults?.set(visitedFlags, forKey: "visitedFlags")
         WidgetCenter.shared.reloadAllTimelines()
     }
 }
