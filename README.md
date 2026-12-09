@@ -2,6 +2,8 @@
 
 A native iOS app for tracking visited countries, trips, cities, photos, and travel progress.
 
+Join the iOS beta on TestFlight: [https://testflight.apple.com/join/5wXEDeJK](https://testflight.apple.com/join/5wXEDeJK)
+
 ## Features
 
 - Country catalog with English and Ukrainian names
