@@ -6,7 +6,7 @@ Join the iOS beta on TestFlight: [https://testflight.apple.com/join/5wXEDeJK](ht
 
 ## Features
 
-- Country catalog with English and Ukrainian names
+- Country catalogue with English and Ukrainian names
 - Country and code search, visited-only filtering, and travel progress
 - Visit dates, city visits, optional GPS-assisted city lookup, and country photos
 - Offline-first local storage with JSON backup and restore
