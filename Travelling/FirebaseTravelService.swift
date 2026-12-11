@@ -26,6 +26,7 @@ struct TravellerDirectoryEntry: Identifiable {
     let displayName: String
     let shareCode: String
     let visitedCountryCount: Int
+    let avatarURL: String?
 }
 
 @MainActor
@@ -268,7 +269,8 @@ final class FirebaseTravelService: ObservableObject {
                 id: $0.id,
                 displayName: $0.displayName,
                 shareCode: $0.shareCode,
-                visitedCountryCount: $0.visitedCountryCount
+                visitedCountryCount: $0.visitedCountryCount,
+                avatarURL: $0.avatar
             )
         }
     }
@@ -705,6 +707,7 @@ final class FirebaseTravelService: ObservableObject {
         let displayName: String
         let shareCode: String
         let visitedCountryCount: Int
+        let avatar: String?
     }
 
     private struct BackendSharedTravellerResponse: Decodable {

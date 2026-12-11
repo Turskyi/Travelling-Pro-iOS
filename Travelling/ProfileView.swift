@@ -531,9 +531,33 @@ private struct TravellerDirectoryView: View {
                             openTraveller(traveller)
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: "person.crop.circle.fill")
-                                    .font(.system(size: 38))
-                                    .foregroundStyle(.cyan)
+                                if let avatarURLString = traveller.avatarURL,
+                                   let url = URL(string: avatarURLString),
+                                   !avatarURLString.isEmpty {
+                                    AsyncImage(url: url) { phase in
+                                        switch phase {
+                                        case .success(let image):
+                                            image
+                                                .resizable()
+                                                .scaledToFill()
+                                                .frame(width: 38, height: 38)
+                                                .clipShape(Circle())
+                                        case .failure(_), .empty:
+                                            Image(systemName: "person.crop.circle.fill")
+                                                .font(.system(size: 38))
+                                                .foregroundStyle(.cyan)
+                                        @unknown default:
+                                            Image(systemName: "person.crop.circle.fill")
+                                                .font(.system(size: 38))
+                                                .foregroundStyle(.cyan)
+                                        }
+                                    }
+                                    .frame(width: 38, height: 38)
+                                } else {
+                                    Image(systemName: "person.crop.circle.fill")
+                                        .font(.system(size: 38))
+                                        .foregroundStyle(.cyan)
+                                }
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(traveller.displayName)
                                         .font(.headline)
