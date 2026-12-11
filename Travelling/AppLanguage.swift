@@ -37,4 +37,25 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         }
         return localizationBundle.localizedString(forKey: key, value: nil, table: nil)
     }
+
+    static func countryCount(_ count: Int) -> String {
+        let code = currentCode
+        if code.hasPrefix("uk") {
+            let mod10 = count % 10
+            let mod100 = count % 100
+            if mod10 == 1 && mod100 != 11 {
+                return String(format: localized("%lld країна"), count)
+            } else if mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14) {
+                return String(format: localized("%lld країни"), count)
+            } else {
+                return String(format: localized("%lld країн"), count)
+            }
+        } else {
+            if count == 1 {
+                return String(format: localized("%lld country"), count)
+            } else {
+                return String(format: localized("%lld countries"), count)
+            }
+        }
+    }
 }

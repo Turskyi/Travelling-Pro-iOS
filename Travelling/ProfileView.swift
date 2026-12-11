@@ -562,7 +562,7 @@ private struct TravellerDirectoryView: View {
                                     Text(traveller.displayName)
                                         .font(.headline)
                                         .foregroundStyle(.white)
-                                    Text("\(traveller.visitedCountryCount) countries · \(traveller.shareCode)")
+                                    Text("\(AppLanguage.countryCount(traveller.visitedCountryCount)) · \(traveller.shareCode)")
                                         .font(.caption)
                                         .foregroundStyle(.white.opacity(0.65))
                                 }
