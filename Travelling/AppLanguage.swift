@@ -5,6 +5,11 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     case ukrainian = "uk"
 
     static let preferenceKey = "appLanguage"
+    static let appGroupSuiteName = "group.io.github.turskyi.Travelling"
+
+    static var sharedDefaults: UserDefaults? {
+        UserDefaults(suiteName: appGroupSuiteName)
+    }
 
     var id: String { rawValue }
 
@@ -16,7 +21,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 
     static var defaultCode: String {
-        let savedCode = UserDefaults.standard.string(forKey: preferenceKey)
+        let savedCode = sharedDefaults?.string(forKey: preferenceKey) ?? UserDefaults.standard.string(forKey: preferenceKey)
         if let savedCode, AppLanguage(rawValue: savedCode) != nil {
             return savedCode
         }
@@ -25,7 +30,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 
     static var currentCode: String {
-        let savedCode = UserDefaults.standard.string(forKey: preferenceKey)
+        let savedCode = sharedDefaults?.string(forKey: preferenceKey) ?? UserDefaults.standard.string(forKey: preferenceKey)
         return savedCode.flatMap(AppLanguage.init(rawValue:))?.rawValue ?? defaultCode
     }
 

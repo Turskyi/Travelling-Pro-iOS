@@ -1,6 +1,14 @@
 import SwiftUI
 import WidgetKit
 
+private func widgetLocalized(_ key: String, languageCode: String) -> String {
+    guard let path = Bundle.main.path(forResource: languageCode, ofType: "lproj"),
+          let bundle = Bundle(path: path) else {
+        return NSLocalizedString(key, comment: "")
+    }
+    return bundle.localizedString(forKey: key, value: nil, table: nil)
+}
+
 private struct TravelProgressEntry: TimelineEntry {
     let date: Date
     let visitedCount: Int
@@ -9,6 +17,7 @@ private struct TravelProgressEntry: TimelineEntry {
     let latestFlag: String
     let visitedFlags: [String]
     let hasSharedData: Bool
+    let appLanguage: String
 }
 
 private struct TravelProgressProvider: TimelineProvider {
@@ -22,7 +31,8 @@ private struct TravelProgressProvider: TimelineProvider {
             latestCountry: "Canada",
             latestFlag: "🇨🇦",
             visitedFlags: ["🇨🇦", "🇺🇸", "🇯🇵", "🇫🇷", "🇮🇹"],
-            hasSharedData: true
+            hasSharedData: true,
+            appLanguage: "en"
         )
     }
 
@@ -45,6 +55,7 @@ private struct TravelProgressProvider: TimelineProvider {
             visitedFlags = [latestFlag]
         }
         let hasSharedData = defaults?.object(forKey: "countryCount") != nil
+        let appLanguage = defaults?.string(forKey: "appLanguage") ?? defaults?.string(forKey: "appLanguage") ?? "en"
 
         return TravelProgressEntry(
             date: .now,
@@ -53,7 +64,8 @@ private struct TravelProgressProvider: TimelineProvider {
             latestCountry: latestCountry,
             latestFlag: latestFlag,
             visitedFlags: visitedFlags,
-            hasSharedData: hasSharedData
+            hasSharedData: hasSharedData,
+            appLanguage: appLanguage
         )
     }
 }
@@ -87,7 +99,7 @@ private struct TravelProgressWidgetView: View {
             HStack(spacing: 6) {
                 Image(systemName: "airplane")
                     .foregroundStyle(.cyan)
-                Text("TRAVELLING")
+                Text(widgetLocalized("TRAVELLING", languageCode: entry.appLanguage))
                     .font(.caption2.weight(.bold))
                     .tracking(1.2)
                     .foregroundStyle(.secondary)
@@ -97,7 +109,7 @@ private struct TravelProgressWidgetView: View {
                     .font(.system(size: 28, weight: .bold, design: .rounded))
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
-                Text("countries visited")
+                Text(widgetLocalized("Countries visited", languageCode: entry.appLanguage))
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
@@ -128,7 +140,7 @@ private struct TravelProgressWidgetView: View {
                     .tint(.cyan)
                 }
             } else {
-                Text("Open Travelling to refresh your progress.")
+                Text(widgetLocalized("Open Travelling to refresh your progress.", languageCode: entry.appLanguage))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -145,9 +157,10 @@ private struct TravelProgressWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: TravelProgressProvider()) { entry in
             TravelProgressWidgetView(entry: entry)
+                .environment(\.locale, Locale(identifier: entry.appLanguage))
         }
-        .configurationDisplayName("Travel progress")
-        .description("See how many countries you've visited.")
+        .configurationDisplayName(widgetLocalized("Travel progress", languageCode: UserDefaults(suiteName: "group.io.github.turskyi.Travelling")?.string(forKey: "appLanguage") ?? "en"))
+        .description(widgetLocalized("See how many countries you've visited.", languageCode: UserDefaults(suiteName: "group.io.github.turskyi.Travelling")?.string(forKey: "appLanguage") ?? "en"))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

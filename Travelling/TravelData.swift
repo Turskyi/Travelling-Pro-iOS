@@ -374,6 +374,7 @@ final class TravelStore: ObservableObject {
     private func updateWidgetSnapshot() {
         sharedDefaults?.set(visitedCount, forKey: "visitedCount")
         sharedDefaults?.set(Country.catalog.count, forKey: "countryCount")
+        sharedDefaults?.set(AppLanguage.currentCode, forKey: "appLanguage")
         let visitedCountries = visits
             .filter { $0.value.visited }
             .compactMap { code, visit -> (Country, Date)? in

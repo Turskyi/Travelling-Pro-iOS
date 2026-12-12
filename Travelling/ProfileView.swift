@@ -3,6 +3,7 @@ import StoreKit
 import UniformTypeIdentifiers
 import UIKit
 import GoogleSignInSwift
+import WidgetKit
 
 struct ProfileView: View {
     @ObservedObject var store: TravelStore
@@ -19,7 +20,7 @@ struct ProfileView: View {
     @State private var showingDeletion = false
     @State private var document = TravelArchiveDocument(data: Data())
     @State private var errorMessage: String?
-    @AppStorage(AppLanguage.preferenceKey) private var appLanguage = AppLanguage.defaultCode
+    @AppStorage(AppLanguage.preferenceKey, store: AppLanguage.sharedDefaults) private var appLanguage = AppLanguage.defaultCode
 
     var body: some View {
         NavigationStack {
@@ -186,6 +187,10 @@ struct ProfileView: View {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(errorMessage ?? "")
+            }
+            .onChange(of: appLanguage) { newLanguage in
+                UserDefaults.standard.set(newLanguage, forKey: AppLanguage.preferenceKey)
+                WidgetCenter.shared.reloadAllTimelines()
             }
         }
     }

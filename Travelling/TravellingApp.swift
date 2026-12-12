@@ -32,7 +32,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
 @main
 struct TravellingApp: App {
-    @AppStorage(AppLanguage.preferenceKey) private var appLanguage = AppLanguage.defaultCode
+    @AppStorage(AppLanguage.preferenceKey, store: AppLanguage.sharedDefaults) private var appLanguage = AppLanguage.defaultCode
 
     #if os(iOS)
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
